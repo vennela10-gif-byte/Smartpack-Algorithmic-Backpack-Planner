@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SmartPack | Backpack Optimization</title>
+<style>
+:root{--bg:#f4f7fb;--panel:#fff;--ink:#17243b;--muted:#718096;--line:#e5ebf3;--blue:#4169e1;--cyan:#14b8a6;--navy:#14243b;--shadow:0 12px 32px rgba(27,48,79,.08)}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);font-family:Inter,Segoe UI,Arial,sans-serif;color:var(--ink)}
+header{background:linear-gradient(115deg,#14243b,#233f67);color:white;padding:22px max(5vw,22px);display:flex;align-items:center;justify-content:space-between;gap:20px}
+.brand{display:flex;align-items:center;gap:12px;font-weight:800;font-size:20px}.logo{width:42px;height:42px;border-radius:13px;background:#ffffff1c;display:grid;place-items:center;font-size:23px}
+header small{color:#c7d5e8}.hero{max-width:1200px;margin:32px auto 24px;padding:0 22px}.eyebrow{color:#4169e1;font-weight:800;font-size:12px;letter-spacing:1.5px;text-transform:uppercase}
+h1{font-size:clamp(30px,4vw,46px);margin:9px 0 10px;letter-spacing:-1.4px}.hero p{max-width:730px;color:var(--muted);line-height:1.65;margin:0}
+main{max-width:1200px;margin:auto;padding:0 22px 50px}.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin:24px 0}
+.stat,.card{background:var(--panel);border:1px solid var(--line);border-radius:18px;box-shadow:var(--shadow)}
+.stat{padding:19px 21px}.stat span{font-size:13px;color:var(--muted)}.stat strong{display:block;font-size:27px;margin-top:7px}
+.layout{display:grid;grid-template-columns:1.03fr .97fr;gap:18px}.card{padding:22px}.card h2{font-size:18px;margin:0 0 5px}.sub{font-size:13px;color:var(--muted);margin:0 0 18px;line-height:1.5}
+.capacity-row{display:flex;align-items:end;gap:12px;margin-bottom:18px}.field{display:flex;flex-direction:column;gap:7px;flex:1}.field label{font-size:12px;font-weight:700;color:#52627a}
+input{width:100%;border:1px solid #dce4ef;border-radius:10px;padding:11px 12px;font:inherit;color:var(--ink);background:#fff;outline:none}input:focus{border-color:var(--blue);box-shadow:0 0 0 3px #4169e11a}
+button{border:0;border-radius:10px;padding:11px 15px;font-weight:750;font:inherit;cursor:pointer;transition:.15s}button:hover{transform:translateY(-1px)}.primary{background:var(--blue);color:#fff}.secondary{background:#edf2ff;color:#3556bd}.danger{background:#fff0f0;color:#c34242;padding:7px 10px;font-size:12px}
+table{width:100%;border-collapse:collapse;font-size:13px}th{text-align:left;color:#77859a;font-size:11px;text-transform:uppercase;letter-spacing:.6px;padding:10px 7px;border-bottom:1px solid var(--line)}td{padding:10px 7px;border-bottom:1px solid #edf1f6}td input{padding:8px;border-radius:8px;min-width:55px}.item-name{min-width:100px}
+.add-row{display:flex;gap:9px;align-items:center;margin-top:15px;flex-wrap:wrap}.add-row input{max-width:150px}.actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:20px}
+.algorithm-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}.algo{border:1px solid var(--line);border-radius:13px;padding:14px;background:#fff}.algo strong{display:block;font-size:14px}.algo small{display:block;color:var(--muted);font-size:12px;line-height:1.45;margin-top:6px}.tag{display:inline-block;margin-top:9px;padding:4px 8px;border-radius:20px;background:#eef3ff;color:#4169e1;font-size:10px;font-weight:800}
+.results{margin-top:18px}.result-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px}.result-head h2{margin:0}.best{color:#0f9c83;font-size:12px;font-weight:800}
+.result-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}.result{border:1px solid var(--line);border-radius:14px;padding:15px;background:#fff}.result.winner{border-color:#22b89e;box-shadow:0 0 0 2px #22b89e18}.result-top{display:flex;justify-content:space-between;gap:8px;align-items:center}.result h3{font-size:14px;margin:0}.value{font-size:25px;font-weight:850;margin:12px 0 3px}.meta{font-size:12px;color:var(--muted)}.picked{margin-top:12px;padding-top:10px;border-top:1px solid var(--line);font-size:12px;line-height:1.6}.empty{padding:25px;border:1px dashed #cbd5e1;border-radius:14px;color:var(--muted);text-align:center;font-size:13px}
+.note{background:#f0f7ff;border:1px solid #dcecff;border-radius:12px;padding:13px 15px;color:#48617e;font-size:12px;line-height:1.55;margin-top:16px}
+footer{text-align:center;color:#8a97a9;font-size:12px;padding:25px}
+@media(max-width:850px){.layout{grid-template-columns:1fr}.stats{grid-template-columns:1fr 1fr 1fr}}@media(max-width:560px){header{align-items:flex-start;flex-direction:column}.stats{grid-template-columns:1fr}.result-grid,.algorithm-grid{grid-template-columns:1fr}.capacity-row{align-items:stretch;flex-direction:column}.add-row input{max-width:none;flex:1}}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand"><div class="logo">🎒</div><div>SmartPack<br><small>Algorithmic Backpack Planner</small></div></div>
+  <div><small>DESIGN AND ANALYSIS OF ALGORITHMS · C PROJECT</small></div>
+</header>
+<section class="hero">
+  <div class="eyebrow">Smart Backpack Optimization</div>
+  <h1>Pack smarter. <span style="color:#4169e1">Optimize better.</span></h1>
+  <p>Choose the most valuable combination of items without exceeding your backpack's weight capacity. Compare four classic algorithmic approaches side by side.</p>
+</section>
+<main>
+  <section class="stats">
+    <div class="stat"><span>Backpack capacity</span><strong id="capacityStat">50 kg</strong></div>
+    <div class="stat"><span>Available items</span><strong id="itemStat">3</strong></div>
+    <div class="stat"><span>Best value found</span><strong id="bestStat">—</strong></div>
+  </section>
+  <div class="layout">
+    <section class="card">
+      <h2>1. Backpack setup</h2><p class="sub">Edit the capacity or change the items. Values are treated as whole-number scores.</p>
+      <div class="capacity-row">
+        <div class="field"><label for="capacity">Maximum weight (kg)</label><input id="capacity" type="number" min="0" step="1" value="50"></div>
+        <button class="secondary" id="resetBtn">Reset sample</button>
+      </div>
+      <table><thead><tr><th>Item name</th><th>Weight (kg)</th><th>Value</th><th></th></tr></thead><tbody id="itemsBody"></tbody></table>
+      <div class="add-row">
+        <input id="newName" placeholder="New item name" aria-label="New item name">
+        <input id="newWeight" type="number" min="1" placeholder="Weight" aria-label="New item weight">
+        <input id="newValue" type="number" min="0" placeholder="Value" aria-label="New item value">
+        <button class="secondary" id="addBtn">+ Add item</button>
+      </div>
+      <div class="actions"><button class="primary" id="runBtn">Run all algorithms →</button><button class="secondary" id="clearBtn">Clear results</button></div>
+      <div class="note"><b>Knapsack model:</b> This project uses the 0/1 knapsack problem. Each item is either selected completely or not selected; items cannot be split.</div>
+    </section>
+    <section class="card">
+      <h2>2. Algorithms being compared</h2><p class="sub">Each method solves or approximates the same input problem in a different way.</p>
+      <div class="algorithm-grid">
+        <div class="algo"><strong>Brute Force</strong><small>Checks every possible subset of items and keeps the best valid one.</small><span class="tag">Exact · O(2ⁿ)</span></div>
+        <div class="algo"><strong>Divide and Conquer</strong><small>Recursively explores the choice to include or exclude each item.</small><span class="tag">Exact · O(2ⁿ)</span></div>
+        <div class="algo"><strong>Dynamic Programming</strong><small>Stores subproblem answers to avoid solving the same capacity cases repeatedly.</small><span class="tag">Exact · O(nW)</span></div>
+        <div class="algo"><strong>Greedy</strong><small>Selects items by highest value-to-weight ratio first.</small><span class="tag">Fast heuristic</span></div>
+      </div>
+      <div class="note"><b>Important:</b> Greedy is not guaranteed to find the optimal answer for 0/1 knapsack. The exact methods should agree on the maximum value.</div>
+    </section>
+  </div>
+  <section class="card results">
+    <div class="result-head"><div><h2>3. Optimization results</h2><p class="sub" style="margin:5px 0 0">Run the algorithms to see the selected items and total value.</p></div><span class="best" id="status">Waiting for input</span></div>
+    <div id="results" class="empty">Your algorithm results will appear here.</div>
+  </section>
+</main>
+<footer>SmartPack · Academic demonstration of the 0/1 Knapsack Problem</footer>
+<script>
+const sampleItems = [
+  {name:"Laptop",weight:10,value:60},
+  {name:"Tent",weight:20,value:100},
+  {name:"Food Box",weight:30,value:120}
+];
+let items = sampleItems.map(x=>({...x}));
+const $ = id => document.getElementById(id);
+function escapeHTML(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+function renderItems(){
+  $('itemsBody').innerHTML=items.map((it,i)=>`<tr>
+    <td><input class="item-name" data-i="${i}" data-k="name" value="${escapeHTML(it.name)}" aria-label="Item ${i+1} name"></td>
+    <td><input type="number" min="1" step="1" data-i="${i}" data-k="weight" value="${it.weight}" aria-label="Item ${i+1} weight"></td>
+    <td><input type="number" min="0" step="1" data-i="${i}" data-k="value" value="${it.value}" aria-label="Item ${i+1} value"></td>
+    <td><button class="danger" data-remove="${i}" aria-label="Remove ${escapeHTML(it.name)}">Remove</button></td></tr>`).join('');
+  $('itemStat').textContent=items.length;
+  $('capacityStat').textContent=`${$('capacity').value||0} kg`;
+}
+$('itemsBody').addEventListener('change',e=>{
+ const i=Number(e.target.dataset.i),k=e.target.dataset.k;if(!Number.isInteger(i)||!k)return;
+ let v=k==='name'?e.target.value.trim():Number(e.target.value);
+ if(k==='name'){items[i][k]=v||`Item ${i+1}`;} else if(Number.isFinite(v)&&v>=(k==='weight'?1:0)){items[i][k]=Math.floor(v);} else {e.target.value=items[i][k];}
+ clearResults();renderItems();
+});
+$('itemsBody').addEventListener('click',e=>{if(e.target.dataset.remove!==undefined){items.splice(Number(e.target.dataset.remove),1);renderItems();clearResults();}});
+$('capacity').addEventListener('input',()=>{ $('capacityStat').textContent=`${$('capacity').value||0} kg`;clearResults();});
+$('addBtn').addEventListener('click',()=>{
+ const name=$('newName').value.trim(),weight=Number($('newWeight').value),value=Number($('newValue').value);
+ if(!name||!Number.isInteger(weight)||weight<=0||!Number.isInteger(value)||value<0){alert('Enter a name, a positive whole-number weight, and a non-negative whole-number value.');return;}
+ items.push({name,weight,value});$('newName').value='';$('newWeight').value='';$('newValue').value='';renderItems();clearResults();
+});
+$('resetBtn').addEventListener('click',()=>{items=sampleItems.map(x=>({...x}));$('capacity').value=50;renderItems();clearResults();});
+$('clearBtn').addEventListener('click',clearResults);
+function clearResults(){$('results').className='empty';$('results').textContent='Your algorithm results will appear here.';$('bestStat').textContent='—';$('status').textContent='Waiting for input';}
+function makeResult(selected,elapsed){const totalWeight=selected.reduce((s,i)=>s+i.weight,0),totalValue=selected.reduce((s,i)=>s+i.value,0);return{selected,totalWeight,totalValue,elapsed};}
+function bruteForce(a,cap){
+ if(a.length>24)throw Error('Brute Force is limited to 24 items in this browser demo because it checks 2ⁿ subsets.');
+ let best=[],bestV=0,bestW=0;const n=a.length;
+ for(let mask=0;mask<(1<<n);mask++){let w=0,v=0,chosen=[];for(let i=0;i<n;i++)if(mask&(1<<i)){w+=a[i].weight;v+=a[i].value;chosen.push(a[i]);}
+ if(w<=cap&&v>bestV){bestV=v;bestW=w;best=chosen;}}
+ return best;
+}
+function divideConquer(a,cap){
+ function solve(i,left){if(i===a.length||left<=0)return{v:0,chosen:[]};
+ const skip=solve(i+1,left),it=a[i];
+ if(it.weight>left)return skip;
+ const take=solve(i+1,left-it.weight);const takeResult={v:take.v+it.value,chosen:[it,...take.chosen]};
+ return takeResult.v>skip.v?takeResult:skip;
+ }
+ return solve(0,cap).chosen;
+}
+function dynamicProgramming(a,cap){
+ const n=a.length,dp=Array.from({length:n+1},()=>Array(cap+1).fill(0));
+ for(let i=1;i<=n;i++)for(let w=0;w<=cap;w++){dp[i][w]=dp[i-1][w];if(a[i-1].weight<=w)dp[i][w]=Math.max(dp[i][w],a[i-1].value+dp[i-1][w-a[i-1].weight]);}
+ let chosen=[],w=cap;for(let i=n;i>0;i--)if(dp[i][w]!==dp[i-1][w]){chosen.push(a[i-1]);w-=a[i-1].weight;}
+ return chosen.reverse();
+}
+function greedy(a,cap){
+ const sorted=a.map((it,index)=>({...it,index,ratio:it.value/it.weight})).sort((x,y)=>y.ratio-x.ratio);
+ let left=cap,chosen=[];for(const it of sorted)if(it.weight<=left){chosen.push(a[it.index]);left-=it.weight;}return chosen;
+}
+function runOne(fn,a,cap){const start=performance.now();const selected=fn(a,cap);const elapsed=performance.now()-start;return makeResult(selected,elapsed);}
+function showResults(results){
+ const exactBest=Math.max(results.brute.totalValue,results.divide.totalValue,results.dp.totalValue);
+ $('bestStat').textContent=exactBest;$('status').textContent='Algorithms completed';
+ const entries=[['Brute Force',results.brute],['Divide and Conquer',results.divide],['Dynamic Programming',results.dp],['Greedy',results.greedy]];
+ $('results').className='result-grid';
+ $('results').innerHTML=entries.map(([name,r])=>`<article class="result ${r.totalValue===exactBest&&name!=='Greedy'?'winner':''}">
+ <div class="result-top"><h3>${name}</h3>${r.totalValue===exactBest&&name!=='Greedy'?'<span class="best">OPTIMAL</span>':''}</div>
+ <div class="value">${r.totalValue}</div><div class="meta">Total value</div>
+ <div class="meta" style="margin-top:5px">${r.totalWeight} kg used · ${r.elapsed.toFixed(3)} ms measured</div>
+ <div class="picked"><b>Selected items:</b><br>${r.selected.length?r.selected.map(x=>escapeHTML(x.name)).join('<br>'):'No items selected'}</div></article>`).join('');
+}
+$('runBtn').addEventListener('click',()=>{
+ const cap=Number($('capacity').value);
+ if(!Number.isInteger(cap)||cap<0){alert('Capacity must be a non-negative whole number.');return;}
+ if(items.length>24){alert('For this demo, use 24 items or fewer so Brute Force remains manageable.');return;}
+ if(items.some(x=>!Number.isInteger(x.weight)||x.weight<=0||!Number.isInteger(x.value)||x.value<0)){alert('Please check all item weights and values.');return;}
+ try{
+ const a=items.map(x=>({...x}));
+ const results={brute:runOne(bruteForce,a,cap),divide:runOne(divideConquer,a,cap),dp:runOne(dynamicProgramming,a,cap),greedy:runOne(greedy,a,cap)};
+ showResults(results);
+ }catch(err){alert(err.message);}
+});
+renderItems();
+</script>
+</body>
+</html>
